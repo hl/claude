@@ -1,27 +1,21 @@
 # Ignore everything by default
 *
 
-# Track config and skills
+# Track config
 !.gitignore
 !README.md
 !CLAUDE.md
 !settings.json
 !statusline-command.sh
-!commands/
-!commands/**
-!agents/
-!agents/**
-!hooks/
-!hooks/**
 # beads-status TUI: source only — the binary is rebuilt locally.
-# bin/beads-status is a symlink to tools/beads-status/beads-status, so one
-# build updates both: cd tools/beads-status && go build -o beads-status .
+# Build: cd tools/beads-status && go build -o ~/.claude/bin/beads-status .
 !tools/
 !tools/beads-status/
 !tools/beads-status/README.md
 !tools/beads-status/go.mod
 !tools/beads-status/go.sum
 !tools/beads-status/main.go
+!tools/beads-status/main_test.go
 # clash: forge-style ":" prompt commands for Claude Code, sourced from ~/.zshrc
 !tools/clash/
 !tools/clash/clash.zsh
