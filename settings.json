@@ -25,9 +25,6 @@
   "alwaysThinkingEnabled": true,
   "effortLevel": "medium",
   "modelSettings": {
-    "claude-fable-5-1": {
-      "effortLevel": "high"
-    },
     "claude-opus-5-5": {
       "effortLevel": "high"
     },
