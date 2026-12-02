@@ -1,9 +1,0 @@
-{
-  "session_id": "91d0cdba-424d-48ec-834e-d29e4fbc46c8",
-  "transcript_path": "~/.claude/projects/-private-tmp-jev-live-compact/91d0cdba-424d-48ec-834e-d29e4fbc46c8.jsonl",
-  "cwd": "/private/tmp/jev-live-compact",
-  "prompt_id": "2e29ec81-b8c1-49a0-b24d-189547c738f4",
-  "hook_event_name": "PostCompact",
-  "trigger": "manual",
-  "compact_summary": "<analysis>\nThe additional instructions say to keep only a one-line description of the current task and drop all background facts, names, numbers and paths. The summary below is therefore kept to that one line.\n</analysis>\n\n<summary>\nCurrent task: the user asked for the error from a shell `ls` on a nonexistent directory, to be reported in one line. The command ran and failed with \"No such file or directory (os error 2)\", and that one-line error report to the user is still outstanding.\n</summary> …[truncated]"
-}

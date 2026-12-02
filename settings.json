@@ -3,156 +3,19 @@
     "BASH_MAX_TIMEOUT_MS": "3600000",
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
-  "permissions": {
-    "allow": [
-      "Bash(elixir /tmp/*.exs)",
-      "Bash(elixir /tmp/**/*.exs)",
-      "Bash(cat /tmp/*)",
-      "Bash(cat /tmp/**/*)",
-      "Bash(say *)"
-    ],
-    "defaultMode": "auto"
-  },
-  "model": "claude-fable-5-1[1m]",
+  "model": "fable",
   "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/mix_format_edited.sh"
-          },
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/jev/orchestrator-prune.sh",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "Agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/jev/artifact-hook.sh",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "~/.claude/hooks/wrap_bash_silent.sh"
-          }
-        ]
-      },
-      {
-        "matcher": "Agent",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/jev/agent-route.sh",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
     "SessionStart": [
       {
-        "matcher": "^(startup|resume|clear|compact|fork)$",
         "hooks": [
           {
             "type": "command",
-            "command": "bash '/Users/hl/.claude/hooks/herdr-agent-state.sh' session",
-            "timeout": 10
-          }
-        ]
-      },
-      {
-        "matcher": "compact",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/jev/compact-session.sh",
-            "timeout": 20
-          }
-        ]
-      },
-      {
-        "matcher": "^(startup|resume|clear|compact)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/jev/orchestrator-prune.sh",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/jev/compact-post.sh",
-            "timeout": 20
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/jev/artifact-hook.sh",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "TeammateIdle": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/jev/artifact-hook.sh",
-            "timeout": 10
-          }
-        ]
-      }
-    ],
-    "PreCompact": [
-      {
-        "matcher": "manual|auto",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/jev/compact-pre.sh",
-            "timeout": 20
-          }
-        ]
-      }
-    ],
-    "PostCompact": [
-      {
-        "matcher": "manual|auto",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$HOME/.claude/hooks/jev/compact-post.sh",
-            "timeout": 20
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }
     ]
-  },
-  "statusLine": {
-    "type": "command",
-    "command": "bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
     "bos-board@sona-marketplace": true,
@@ -165,16 +28,10 @@
     "claude-fable-5-1": {
       "effortLevel": "high"
     },
-    "claude-opus-5": {
-      "effortLevel": "medium"
-    },
     "claude-opus-5-5": {
       "effortLevel": "high"
     },
-    "claude-sonnet-5": {
-      "effortLevel": "high"
-    },
-    "moonshotai/kimi-k3": {
+    "claude-fable-5-2": {
       "effortLevel": "high"
     }
   },
@@ -187,5 +44,6 @@
   "skipAutoPermissionPrompt": true,
   "feedbackSurveyState": {
     "lastShownTime": 1754052688085
-  }
+  },
+  "agentPushNotifEnabled": true
 }

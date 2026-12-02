@@ -80,24 +80,45 @@ _cc_flags() {
   fi
 }
 
+# Markdown renderer for assistant text: glow when installed, else plain. Override with
+# _CC_RENDERER in ~/.zshrc (e.g. _CC_RENDERER=cat to turn it off, or "bat -pl md --color=always").
+# glow probes the terminal colours over stderr and inside ZLE the replies leak into the prompt, so its
+# stderr is silenced and the style is fixed rather than "auto": _CC_GLOW_STYLE, default dark.
+_cc_render() {
+  if [[ -n "$_CC_RENDERER" ]]; then
+    eval "$_CC_RENDERER"
+  elif (( $+commands[glow] )); then
+    glow -s "${_CC_GLOW_STYLE:-dark}" -w $(( COLUMNS > 120 ? 120 : COLUMNS )) - 2>/dev/null
+  else
+    cat; print
+  fi
+}
+
 _cc_send() {
   local msg="$1"
   [[ -z "$_CC_SESSION" ]] && _cc_new_session
   _CC_LAST="$msg"
   local -a reply; _cc_flags
 
-  # Stream so long agentic runs show progress: tool calls dimmed, assistant text as it arrives
+  # Stream so long agentic runs show progress: tool calls dimmed, each assistant text block rendered
+  # as markdown once it is complete. jq tags each event and base64s text so newlines survive the read loop.
   claude -p "${reply[@]}" --output-format stream-json --verbose -- "$msg" </dev/null 2>/dev/tty \
-    | jq -rj --unbuffered '
+    | jq -r --unbuffered '
         select(.parent_tool_use_id == null) |
         if .type == "assistant" then
           .message.content[] |
-          if .type == "text" then .text + "\n"
+          if .type == "text" then "T " + (.text | @base64)
           elif .type == "tool_use" then
-            "\u001b[2m⏺ \(.name) \((.input.command // .input.file_path // .input.pattern // .input.url // .input.description // "") | tostring | gsub("\n"; " ") | .[0:100])\u001b[0m\n"
+            "D \u001b[2m⏺ \(.name) \((.input.command // .input.file_path // .input.pattern // .input.url // .input.description // "") | tostring | gsub("\n"; " ") | .[0:100])\u001b[0m"
           else empty end
-        elif .type == "result" and .is_error then "\u001b[31m\(.result // .subtype)\u001b[0m\n"
-        else empty end' >/dev/tty
+        elif .type == "result" and .is_error then "D \u001b[31m\(.result // .subtype)\u001b[0m"
+        else empty end' \
+    | while IFS= read -r line; do
+        case "$line" in
+          T\ *) print -rn -- "${line#T }" | base64 -d | _cc_render ;;
+          D\ *) print -r -- "${line#D }" ;;
+        esac
+      done >/dev/tty
   local claude_status=${pipestatus[1]}
   (( claude_status == 0 )) && _CC_STARTED=1
   return $claude_status
